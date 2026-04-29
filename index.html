@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lyrics Printer</title>
+<style>
+  :root {
+    --cream: #fff8ec;
+    --card: #ffffff;
+    --accent: #ff8a3d;
+    --accent-2: #6aa5ff;
+    --ink: #3a2f24;
+    --muted: #8a7866;
+    --shadow: 0 6px 18px rgba(120, 80, 30, 0.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Trebuchet MS", "Comic Sans MS", system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  header {
+    padding: 18px 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 26px;
+    color: var(--accent);
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 20px;
+    padding: 0 24px 24px;
+    height: calc(100vh - 70px);
+  }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+    overflow: auto;
+  }
+  .controls h2 {
+    margin: 4px 0 14px;
+    font-size: 18px;
+    color: var(--accent-2);
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 12px 0 6px;
+  }
+  input[type=text], select, textarea {
+    width: 100%;
+    border: 2px solid #f1e6d4;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fffdf8;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 120ms;
+  }
+  input[type=text]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  textarea {
+    min-height: 240px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  button {
+    flex: 1;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 100ms, box-shadow 120ms;
+    box-shadow: var(--shadow);
+  }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  button.secondary {
+    background: var(--accent-2);
+    color: #fff;
+  }
+  button:hover { transform: translateY(-1px); }
+  button:active { transform: translateY(0); }
+  .preview-wrap {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .preview-bar {
+    padding: 10px 16px;
+    border-bottom: 1px dashed #efe2cb;
+    color: var(--muted);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+  }
+  iframe {
+    flex: 1;
+    border: none;
+    width: 100%;
+    background: #faf3e3;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; height: auto; }
+    iframe { height: 70vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎵 Lyrics Printer</h1>
+  <span class="sub">paste lyrics → friendly printable PDF</span>
+</header>
+
+<div class="layout">
+  <section class="card controls">
+    <h2>Make a sheet</h2>
+    <form id="lyric-form">
+      <label for="title">Song title</label>
+      <input type="text" id="title" name="title" value="Twinkle Twinkle Little Star">
+
+      <label for="artist">Artist or source</label>
+      <input type="text" id="artist" name="artist" value="Traditional / Jane Taylor">
+
+      <div class="row">
+        <div>
+          <label for="theme">Theme</label>
+          <select id="theme" name="theme">
+            <option value="sunshine">☀️ Sunshine</option>
+            <option value="ocean">🌊 Ocean</option>
+            <option value="garden">🌸 Garden</option>
+            <option value="storybook">📖 Storybook</option>
+          </select>
+        </div>
+        <div>
+          <label for="font_size">Font size</label>
+          <select id="font_size" name="font_size">
+            <option value="medium">Medium (18pt)</option>
+            <option value="large" selected>Large (22pt)</option>
+            <option value="xlarge">Extra Large (28pt)</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="lyrics">Lyrics</label>
+      <textarea id="lyrics" name="lyrics">{{ sample_lyrics }}</textarea>
+      <div class="hint">
+        Use <code>[Chorus]</code>, <code>[Verse 1]</code>, <code>[Bridge]</code> headers
+        to mark sections. Without headers, blank lines split the song into auto-numbered verses.
+      </div>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="btn-preview">Update Preview</button>
+        <button type="button" class="primary" id="btn-download">Download PDF</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card preview-wrap">
+    <div class="preview-bar">
+      <span>Live preview</span>
+      <span>printed at letter size</span>
+    </div>
+    <iframe id="preview" title="lyric preview"></iframe>
+  </section>
+</div>
+
+<script>
+  const form = document.getElementById('lyric-form');
+  const iframe = document.getElementById('preview');
+
+  function formData() {
+    return new FormData(form);
+  }
+
+  async function updatePreview() {
+    try {
+      const res = await fetch('/preview', { method: 'POST', body: formData() });
+      const html = await res.text();
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      doc.open();
+      doc.write(html);
+      doc.close();
+    } catch (e) {
+      console.error('preview failed', e);
+    }
+  }
+
+  function downloadPdf() {
+    const action = '/generate';
+    const tmp = document.createElement('form');
+    tmp.method = 'POST';
+    tmp.action = action;
+    tmp.style.display = 'none';
+    for (const [k, v] of formData().entries()) {
+      const input = document.createElement('textarea');
+      input.name = k;
+      input.value = v;
+      tmp.appendChild(input);
+    }
+    document.body.appendChild(tmp);
+    tmp.submit();
+    document.body.removeChild(tmp);
+  }
+
+  document.getElementById('btn-preview').addEventListener('click', updatePreview);
+  document.getElementById('btn-download').addEventListener('click', downloadPdf);
+
+  let debounceId = null;
+  for (const el of form.querySelectorAll('input, select, textarea')) {
+    el.addEventListener('input', () => {
+      clearTimeout(debounceId);
+      debounceId = setTimeout(updatePreview, 400);
+    });
+  }
+
+  window.addEventListener('load', updatePreview);
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  :root {
+    --font-medium: 18pt;
+    --font-large: 22pt;
+    --font-xlarge: 28pt;
+    --font-current: var(--font-large);
+  }
+
+  /* Theme: Sunshine */
+  .theme-sunshine {
+    --bg: #fff7df;
+    --paper: #fffdf3;
+    --accent: #f49a2c;
+    --accent-strong: #e07b00;
+    --chorus-bg: #ffe79a;
+    --chorus-border: #f0a92c;
+    --bridge-bg: #fff1c7;
+    --pill-bg: #ffd166;
+    --pill-ink: #5a3a00;
+    --ink: #4a2f00;
+    --muted: #8a6a2c;
+    --corner-tl: "☀️";
+    --corner-tr: "⭐";
+  }
+
+  /* Theme: Ocean */
+  .theme-ocean {
+    --bg: #e6f4fb;
+    --paper: #f4fbff;
+    --accent: #2e8fcf;
+    --accent-strong: #1565a0;
+    --chorus-bg: #c4e6f7;
+    --chorus-border: #2e8fcf;
+    --bridge-bg: #dff0fa;
+    --pill-bg: #5fb5dd;
+    --pill-ink: #082c44;
+    --ink: #0d3a55;
+    --muted: #3d6e88;
+    --corner-tl: "🐠";
+    --corner-tr: "🌊";
+  }
+
+  /* Theme: Garden */
+  .theme-garden {
+    --bg: #fdeef3;
+    --paper: #fff7fa;
+    --accent: #e26ba1;
+    --accent-strong: #b94078;
+    --chorus-bg: #d6efd0;
+    --chorus-border: #6fb160;
+    --bridge-bg: #fbe1ec;
+    --pill-bg: #f1a3c4;
+    --pill-ink: #57102f;
+    --ink: #4a1d35;
+    --muted: #8a577a;
+    --corner-tl: "🌸";
+    --corner-tr: "🦋";
+  }
+
+  /* Theme: Storybook */
+  .theme-storybook {
+    --bg: #f5ecd9;
+    --paper: #fdf6e3;
+    --accent: #8b5a2b;
+    --accent-strong: #5e3a16;
+    --chorus-bg: #e9d8b6;
+    --chorus-border: #8b5a2b;
+    --bridge-bg: #f1e3c2;
+    --pill-bg: #c89968;
+    --pill-ink: #3d2410;
+    --ink: #3d2410;
+    --muted: #80614a;
+    --corner-tl: "📖";
+    --corner-tr: "✨";
+  }
+
+  /* Font size modifiers */
+  .size-medium { --font-current: var(--font-medium); }
+  .size-large { --font-current: var(--font-large); }
+  .size-xlarge { --font-current: var(--font-xlarge); }
+
+  @page {
+    size: letter;
+    margin: 0.6in;
+    background: var(--bg);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Comic Sans MS", "Andika", "Trebuchet MS", "Verdana", sans-serif;
+    font-size: var(--font-current);
+    line-height: 1.45;
+  }
+
+  /* Decorative corner emoji, fixed to each printed page */
+  body::before, body::after {
+    position: fixed;
+    top: 0.15in;
+    font-size: 36pt;
+    line-height: 1;
+  }
+  body::before {
+    content: var(--corner-tl);
+    left: 0.3in;
+  }
+  body::after {
+    content: var(--corner-tr);
+    right: 0.3in;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 18pt;
+    padding-bottom: 8pt;
+    border-bottom: 3px dashed var(--accent);
+  }
+  .title {
+    color: var(--accent-strong);
+    font-size: calc(var(--font-current) * 1.6);
+    font-weight: 700;
+    margin: 0 0 4pt;
+    letter-spacing: 0.5pt;
+  }
+  .artist {
+    color: var(--muted);
+    font-size: calc(var(--font-current) * 0.7);
+    margin: 0;
+    font-style: italic;
+  }
+
+  .section {
+    border-radius: 14pt;
+    padding: 10pt 14pt;
+    margin: 10pt 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    border: 2px solid transparent;
+  }
+  .section.verse {
+    background: transparent;
+    border-color: transparent;
+  }
+  .section.chorus {
+    background: var(--chorus-bg);
+    border: 4px solid var(--chorus-border);
+  }
+  .section.bridge {
+    background: var(--bridge-bg);
+    border: 2px dashed var(--accent);
+  }
+
+  .pill {
+    display: inline-block;
+    background: var(--pill-bg);
+    color: var(--pill-ink);
+    border-radius: 999pt;
+    padding: 3pt 12pt;
+    font-size: calc(var(--font-current) * 0.55);
+    font-weight: 700;
+    letter-spacing: 0.5pt;
+    text-transform: uppercase;
+    margin-bottom: 6pt;
+  }
+
+  .lines p {
+    margin: 0;
+    padding: 1pt 0;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 40pt 10pt;
+    font-style: italic;
+  }
+</style>
+</head>
+<body class="theme-{{ theme }} size-{{ font_size }}">
+  <div class="header">
+    <h1 class="title">{{ title }}</h1>
+    {% if artist %}<p class="artist">{{ artist }}</p>{% endif %}
+  </div>
+
+  {% if sections %}
+    {% for s in sections %}
+      <div class="section {{ s.type }}">
+        <span class="pill">{{ s.label }}</span>
+        <div class="lines">
+          {% for line in s.lines %}
+            <p>{{ line if line else ' ' }}</p>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="empty">Paste some lyrics to see them here ✨</p>
+  {% endif %}
+</body>
+</html>
